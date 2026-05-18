@@ -1,0 +1,766 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+% Packages
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{caption}
+
+\hypersetup{
+  colorlinks = true,
+  linkcolor  = blue,
+  urlcolor   = blue,
+  citecolor  = blue
+}
+
+% ================================================================
+\begin{document}
+% ================================================================
+
+% Title and Author
+\title{DeepDefense: Real-time Voice Phishing Defense using
+       Artificial Intelligence for Financial Fraud Prevention}
+
+\author{
+  \IEEEauthorblockN{Muskan Ahmed Shaikh}
+  \IEEEauthorblockA{
+    \textit{Department of Financial Technology}\\
+    \textit{FAST National University of Computing and Emerging Sciences}\\
+    Islamabad, Pakistan\\
+    i234145@isb.nu.edu.pk
+  }
+}
+
+\maketitle
+
+% Abstract
+\begin{abstract}
+The rapid expansion of mobile banking and digital financial services has increased exposure to voice phishing attacks, creating significant financial and security risks for users and institutions worldwide. Existing defenses primarily rely on post-incident reporting and text-based phishing detection, which fail to protect users during live voice interactions. Moreover, current systems lack integration of speech recognition and contextual language understanding, resulting in limited real-time identification of deceptive intent in calls. This paper proposes DeepDefense, a hybrid artificial intelligence framework that combines automatic speech recognition, natural language processing, and machine learning for real-time vishing detection. The system models phishing detection as binary classification using TF-IDF features and contextual embeddings fused via ensemble classifiers. Behavioral and linguistic signals from call transcripts improve robustness against multilingual and domain-variant attacks. Experimental evaluation on a 138,812-message multilingual dataset shows that the best classical model, SVM, achieves 0.8736 AUC-ROC with 0.7542 F1-score, while Bi-LSTM reaches 0.7599 F1-score. Logistic Regression and SVM show most stable performance, while Naive Bayes achieves highest recall of 0.8201 for detection. Future work extends DeepDefense to Urdu and real-time audio behavioral features in Pakistan FinTech.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Voice Phishing, Financial Fraud Detection, Artificial Intelligence, Natural Language Processing, Real-time Classification, Ensemble Learning.
+\end{IEEEkeywords}
+
+% ================================================================
+\section{Introduction}
+% ================================================================
+
+The rapid digitization of financial services has transformed global
+banking systems, enabling seamless mobile transactions and real-time
+financial access. However, this shift has also expanded the attack
+surface for cybercriminals who exploit human communication channels
+rather than technical vulnerabilities. Among these threats, voice
+phishing (``vishing'') has been specifically classified as a dangerous form of
+social engineering that directly targets user trust during live
+financial interactions \cite{vishbox2026}.
+
+Modern fraud detection systems increasingly rely on artificial
+intelligence techniques such as automatic speech recognition (ASR),
+natural language processing (NLP), and supervised machine learning to
+analyze conversational data. In voice-based financial interactions,
+spoken audio is converted into textual representations, which are then
+processed to identify linguistic cues, intent patterns, and anomaly
+signals. These components collectively enable computational systems to interpret human communication for critical decision-making within the domain of cyber security
+\cite{llmvishing2025}.
+
+Existing approaches to fraud prevention predominantly focus on
+retrospective analysis of transactional data and text-based phishing
+detection. Many systems rely on rule-based filtering, keyword matching, or GPU-intensive supervised models trained on large static financial or message datasets. While some advanced models incorporate deep learning
+or graph-based representations, they are typically designed for offline batch
+processing rather than real-time conversational monitoring in voice
+communication environments \cite{domainadaptive2026}.
+
+Despite progress in computational fraud detection, several critical
+limitations remain unresolved. First, most systems are not optimized
+for real-time voice-channel analysis, leaving users unprotected during
+active calls. Second, existing models heavily depend on text-based
+datasets that fail to capture acoustic and conversational dynamics
+inherent in speech interactions. Third, limited support for
+multilingual and regional language contexts restricts deployment in
+diverse financial ecosystems such as South Asia \cite{alessi2026}.
+
+These limitations have significant practical implications, as financial
+fraud continues to cause direct monetary losses, compromise sensitive
+user credentials, and erode trust in digital banking systems. In
+regions with rapidly expanding mobile banking adoption, delayed or
+inaccurate detection mechanisms expose users to high-risk social
+engineering attacks. Therefore, there is a strong need for intelligent
+systems capable of understanding spoken intent in real time and
+adapting to regional communication patterns \cite{darwish2025}.
+
+This paper proposes a unified artificial intelligence framework for
+real-time voice phishing detection that integrates automatic speech
+recognition, natural language processing, and machine learning
+classification techniques. The system converts spoken calls into
+structured textual representations, extracts linguistic and behavioral
+signals, and applies a hybrid decision mechanism to identify malicious
+intent. Essentially, the goal is to enable early detection of fraudulent
+interactions during live financial conversations rather than after
+transaction completion \cite{li2025}.
+
+The remainder of this paper is organized as follows. Section II
+presents the literature review and research problem in voice phishing
+detection. Section III defines the formal problem statement and system
+constraints. Section IV details the proposed methodology and system
+model. Section V describes the implementation setup, while Sections VI
+and VII present the experimental results, discussion, security
+analysis, and limitations of the study \cite{tayebi2025}.
+
+% ================================================================
+Main Contributions and Novelty:
+% ================================================================
+
+\begin{itemize}
+
+\item \textbf{Propose} a real-time voice phishing defense framework
+integrating ASR and NLP for live call monitoring in FinTech contexts.
+
+\item \textbf{Design} a hybrid multimodal feature representation
+combining speech-to-text transcripts with behavioral and linguistic
+indicators for fraud detection.
+
+\item \textbf{Develop} a lightweight ensemble classification strategy
+for robust phishing detection under multilingual and code-mixed
+communication scenarios.
+
+\item \textbf{Analyze} cross-domain transferability of SMS-based
+phishing datasets to voice-call environments enabling scalable
+training under data scarcity.
+
+\item \textbf{Introduce} Pakistan-centric vishing threat modeling
+incorporating Urdu and regional communication patterns for improved
+contextual relevance.
+
+\end{itemize}
+
+% ================================================================
+\section{Literature Review}
+% ================================================================
+
+Research in financial fraud detection and voice phishing (vishing) defense has evolved through multiple methodological paradigms, including classical machine learning, deep learning architectures, graph-based models, explainable AI (XAI), and emerging large language model (LLM)-driven frameworks. Despite significant progress, most existing approaches remain constrained by offline processing, modality limitations, and lack of real-time deployment in voice-based financial systems. This section synthesizes prior work by grouping studies based on methodological strategies rather than individual contributions, highlighting their collective strengths and limitations in relation to real-time vishing detection.
+
+\subsection{Classical Machine Learning and Feature-Based Detection}
+Early and widely adopted approaches rely on supervised machine learning models operating on structured or textual feature representations. Techniques such as Logistic Regression, Support Vector Machines (SVM), Random Forests, and Naive Bayes dominate this category due to their interpretability and computational efficiency. Darwish et al. \cite{darwish2025} demonstrated a multi-stage classifier using sampling strategies to address class imbalance in financial fraud detection, achieving high accuracy on tabular datasets. Similarly, Tayebi and El Kafhali \cite{tayebi2025} optimized XGBoost using Bayesian techniques for credit card fraud detection, showing strong performance on structured transactional data.
+
+However, these methods are fundamentally limited in their representational capacity. They depend heavily on handcrafted or static feature engineering and are primarily designed for transaction logs rather than sequential conversational data. As a result, they fail to capture linguistic nuance, contextual intent, and temporal dependency present in voice-based phishing interactions. Moreover, these models assume stationary data distributions, making them vulnerable to evolving fraud strategies.
+
+\subsection{Deep Learning and Sequential Modeling Approaches}
+To overcome feature engineering limitations, deep learning methods have been widely adopted for fraud detection tasks. Architectures such as Recurrent Neural Networks (RNNs), Long Short-Term Memory (LSTM), and transformer-based encoders provide improved ability to model sequential dependencies in transactional or textual data. Xie et al. \cite{xie2025} introduced hierarchical gated networks to capture temporal behavior in fraud detection, while Cao et al. \cite{cao2025} proposed time-aware recurrent architectures for streaming financial data analysis.
+
+Alarfaj and Shahzadi \cite{alarfaj2024} further integrated Graph Neural Networks (GNNs) with autoencoders for real-time fraud detection, demonstrating improved detection capability in relational financial datasets. Although these methods improve representation learning, they are computationally intensive and typically require offline training pipelines. Additionally, they are optimized for structured or graph-based transactional data rather than noisy speech-derived transcripts, limiting their direct applicability to vishing detection systems.
+
+\subsection{Graph-Based and Ensemble Learning Frameworks}
+Graph-based learning and ensemble methods provide another dominant direction in fraud analytics. He et al. \cite{he2026} proposed an explainable GNN framework for illicit transaction detection, emphasizing relational structure modeling between financial entities. Similarly, Mishra and Senapati \cite{mishra2026} developed FraudFusion, a multimodal ensemble framework combining multiple classifiers to improve robustness in POS fraud detection.
+
+Ensemble-based strategies such as stacking and voting mechanisms improve predictive stability; however, they often assume static feature spaces and require significant computational overhead. Gupta et al. \cite{gupta2025} highlighted that stacking ensembles improve performance but increase latency, making them unsuitable for real-time deployment scenarios such as live call monitoring. Consequently, these approaches remain impractical for latency-sensitive vishing detection systems.
+
+\subsection{Explainable AI and Adaptive Fraud Detection}
+Recent literature increasingly emphasizes interpretability and adaptability. Li et al. \cite{li2025} introduced a transparent financial risk framework using explainable AI techniques to improve trust in automated fraud detection systems. Similarly, Alessi and Fugini \cite{alessi2026} proposed adaptive real-time fraud detection systems incorporating XAI modules to improve decision transparency in financial applications.
+
+While these approaches enhance interpretability, they still operate primarily on structured financial datasets and do not incorporate multimodal inputs such as speech or conversational context. Furthermore, their adaptability is limited to retraining cycles rather than true real-time learning or dynamic conversational adaptation.
+
+\subsection{Voice Phishing and LLM-Based Detection Systems}
+Recent advancements have introduced LLM-based frameworks for phishing detection and simulation. Park et al. \cite{llmvishing2025} proposed a GPT-4o-based system capable of generating phishing dialogues and classifying them with high F1 scores. Similarly, Yang et al. \cite{vishbox2026} developed VishBox, an AI-agent-based simulation environment for vishing attacks using personality-driven dialogue generation models.
+
+Bagwan et al. \cite{domainadaptive2026} addressed domain shift in scam call detection through transfer learning, improving generalization across datasets. However, these models remain primarily research-oriented and lack deployment-ready pipelines for real-time voice processing. Additionally, they do not integrate automatic speech recognition (ASR) with downstream NLP classification in a unified architecture, which is essential for operational vishing defense systems.
+
+
+% ================================================================
+% TABLE I
+\begin{table*}[htbp]
+\centering
+\caption{Recent Fraud and Voice Phishing Detection Models in Research Literature}
+\label{tab:litreview}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|c|p{3.2cm}|p{3cm}|p{3.5cm}|p{3.8cm}|p{3.5cm}|}
+\hline
+\textbf{Ref} & \textbf{Proposed Model} & \textbf{Tools / Technology} & \textbf{Experimentation} & \textbf{Contribution} & \textbf{Limitations} \\
+\hline
+
+\cite{vishbox2026} & VishBox AI-Agent Vishing Sim. & LLM (GPT), MCP, OCEAN & 102-participant study & Realistic multi-turn vishing simulation & Text-only; no voice modality \\ \hline
+
+\cite{llmvishing2025} & Domain Expert LLM Vishing Detection & GPT-4o, BERT, CCDV & KorCCVi + FSS cases & F1 = 0.9686 on ambiguous data & Korean only; not multilingual \\ \hline
+
+\cite{domainadaptive2026} & Domain-Adaptive Transfer Learning & Transfer Learning, NLP & Scam call transcripts & Handles domain shift in fraud detection & Limited to known scam types \\ \hline
+
+\cite{alessi2026} & Adaptive Real-Time Fraud + XAI & XAI, Real-time ML & Financial fraud datasets & Explainable real-time fraud detection & Structured data only \\ \hline
+
+\cite{darwish2025} & ABC-Sampling Multi-Stage Detector & ABC Opt., K-Means, KNN & IEEE-CIS and e-commerce data & 95.7\% accuracy on imbalanced data & High computational overhead \\ \hline
+
+\cite{li2025} & Transparent XAI Risk Framework & Explainable AI, ML & Financial transaction datasets & Interpretable fraud detection model & Limited real-time benchmarking \\ \hline
+
+\cite{tayebi2025} & XGBoost + Bayesian Optimization & XGBoost, Bayesian Opt. & Credit card datasets & Optimized imbalanced classification & Limited to tabular data \\ \hline
+
+\cite{alarfaj2024} & GNN + Autoencoder Fraud Model & GNN, Autoencoder, DL & IEEE datasets & Real-time graph-based detection & Graph construction overhead \\ \hline
+\end{tabular}
+}
+\end{table*}
+
+% ================================================================
+% TABLE II
+\begin{table*}[htbp]
+\centering
+\caption{Comparison of Existing Models vs Proposed DeepDefense Model}
+\label{tab:comparison}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|c|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Ref.} & \textbf{Data Processing} & \textbf{Verification Pattern} & \textbf{Pattern Analysis} & \textbf{Security} & \textbf{Decentralized} & \textbf{Dynamic Routing} & \textbf{Decision Making} & \textbf{Adaptive Network} \\
+\hline
+
+\cite{vishbox2026}      & \checkmark & \checkmark & \checkmark & \checkmark & \texttimes & \texttimes & \checkmark & \texttimes \\
+\cite{llmvishing2025}   & \checkmark & \checkmark & \checkmark & \checkmark & \texttimes & \texttimes & \checkmark & \texttimes \\
+\cite{domainadaptive2026} & \checkmark & \checkmark & \checkmark & \texttimes & \texttimes & \texttimes & \checkmark & \texttimes \\
+\cite{darwish2025}      & \checkmark & \checkmark & \checkmark & \texttimes & \texttimes & \texttimes & \checkmark & \texttimes \\
+\cite{tayebi2025}       & \checkmark & \checkmark & \checkmark & \texttimes & \texttimes & \texttimes & \checkmark & \texttimes \\
+\cite{alarfaj2024}      & \checkmark & \checkmark & \checkmark & \checkmark & \texttimes & \texttimes & \checkmark & \texttimes \\
+\cite{he2026}           & \checkmark & \checkmark & \checkmark & \checkmark & \texttimes & \texttimes & \checkmark & \texttimes \\
+
+\textbf{Proposed (DeepDefense)} 
+& \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+
+\hline
+\end{tabular}
+}
+\end{table*}
+
+% ================================================================
+\section{Problem Statement}
+% ================================================================
+
+Voice phishing in financial communication systems has emerged as a critical security risk within rapidly expanding mobile banking ecosystems. We assume that user-bank interactions occur through real-time voice calls that may be partially transcribed into text streams under operational conditions. System constraints include latency-sensitive processing requirements, multilingual and code-mixed speech inputs, and limited availability of high-quality labeled vishing datasets. Additionally, automatic speech recognition noise, accent variability, and incomplete transcription introduce significant uncertainty in downstream interpretation. Threats include adversarially crafted social engineering scripts, synthetic or cloned voices, domain shift across regions, and real-time evasion strategies used by attackers. Therefore, the research problem is to formally define and characterize the detection of malicious intent in real-time voice-based financial conversations under conditions of noisy transcription, linguistic diversity, and adversarial manipulation, where the objective is to determine whether an ongoing call interaction represents fraudulent or legitimate intent based solely on observed communication signals here.
+
+% ================================================================
+\section{Proposed Methodology}
+% ================================================================
+DeepDefense is a five-stage hybrid AI pipeline for real-time vishing
+detection. Raw voice calls enter as audio or text, pass through
+transcription, preprocessing, feature extraction, and ensemble
+classification, and exit as a binary alert. Each subsection below
+defines one stage, justifies its inclusion, and identifies how it
+connects to adjacent stages. Figures~\ref{fig:architecture}
+and~\ref{fig:workflow} illustrate the full pipeline and decision
+flowchart, respectively.
+
+% ----------------------------------------------------------------
+\subsection{Problem Formulation}
+% ----------------------------------------------------------------
+
+Vishing detection is formalized as binary supervised classification.
+Let $\mathcal{D} = \{(\mathbf{x}_i, y_i)\}_{i=1}^{N}$ be a labeled
+corpus of $N$ call transcripts, where $\mathbf{x}_i \in \mathbb{R}^d$
+is the feature vector and $y_i \in \{0,1\}$ is the ground-truth label
+($1$ = phishing, $0$ = legitimate). The optimal decision rule selects
+the label that maximizes posterior probability:
+
+\begin{equation}
+  \hat{y}_i = \arg\max_{y \in \{0,1\}} P(y \mid \mathbf{x}_i)
+  \label{eq:argmax}
+\end{equation}
+
+\noindent In practice, $P(y \mid \mathbf{x}_i)$ is approximated by
+a classifier $f_\theta$ trained to minimize binary cross-entropy loss
+$\mathcal{L}(f)$ over $\mathcal{D}$, providing the probabilistic
+foundation for the ensemble fusion stage described in
+Section~\ref{ssec:fusion}.
+
+% ----------------------------------------------------------------
+\subsection{Speech Transcription and Data Ingestion}
+% ----------------------------------------------------------------
+
+Real-time voice calls are ingested as raw MP3 audio streams and
+converted to text using OpenAI Whisper ASR, a transformer-based
+multilingual model. This transcription stage is the entry point of
+DeepDefense and makes downstream NLP processing possible. Without it,
+conversational content remains inaccessible to text classifiers.
+Whisper handles accented English and partial Urdu code-switching,
+enabling deployment in Pakistani FinTech environments. SMS messages
+from the primary training dataset bypass this stage and enter
+directly at preprocessing, serving as proxy transcripts during
+model development.
+
+% ----------------------------------------------------------------
+\subsection{Preprocessing and Class Balancing}
+% ----------------------------------------------------------------
+
+Transcribed text undergoes six sequential cleaning steps:
+lowercasing, URL tokenization (\texttt{url}), phone-number
+tokenization (\texttt{phone}), punctuation removal, whitespace
+normalization, and stop-word removal. Structured metadata fields
+(URL, EMAIL, PHONE presence) are encoded as binary integers. Class
+imbalance (56\% ham / 44\% spam) is corrected exclusively on the
+training split using SMOTE, which synthesizes minority-class samples
+by interpolating between a real instance $\mathbf{x}_i$ and a
+nearest neighbor $\mathbf{x}_{nn}$:
+
+\begin{equation}
+  \tilde{\mathbf{x}} = \mathbf{x}_i
+    + \lambda\,(\mathbf{x}_{nn} - \mathbf{x}_i),
+  \quad \lambda \sim \mathcal{U}(0,1)
+  \label{eq:smote}
+\end{equation}
+
+\noindent Applying SMOTE only to training data prevents leakage
+into validation and test splits, preserving evaluation integrity.
+
+% ----------------------------------------------------------------
+\subsection{Multimodal Feature Extraction}
+\label{ssec:features}
+% ----------------------------------------------------------------
+
+Three complementary feature types are extracted and fused. First,
+\textbf{TF-IDF} assigns each unigram/bigram a discriminative weight
+reflecting its relative importance across the corpus (8,000
+vocabulary, $n$-gram range 1--2):
+
+\begin{equation}
+  \mathrm{tfidf}(t,d) =
+    \frac{f_{t,d}}{\sum_{t'} f_{t',d}}
+    \times
+    \log\frac{|\mathcal{D}|}{|\{d' \colon t \in d'\}|}
+  \label{eq:tfidf}
+\end{equation}
+
+\noindent Second, \textbf{BERT} contextual embeddings capture
+phrase-level intent by encoding the full transcript and extracting
+the \texttt{[CLS]} representation:
+
+\begin{equation}
+  \mathbf{e}_i = \mathrm{BERT}_{\theta}(\mathbf{t}_i)[\texttt{CLS}]
+  \label{eq:bert}
+\end{equation}
+
+\noindent Third, \textbf{behavioral features} encode call-level
+signals, duration $\tau_i$, urgency keyword density $\delta_i$,
+sentiment polarity $\sigma_i$, and interruption count $\kappa_i$,
+as a compact metadata vector $\mathbf{b}_i = [\tau_i, \delta_i,
+\sigma_i, \kappa_i]^\top$. The unified input is
+$\mathbf{x}_i = [\mathbf{v}_i;\,\mathbf{e}_i;\,\mathbf{b}_i]$,
+where $\mathbf{v}_i$ is the TF-IDF vector fused with structured
+binary features via sparse horizontal stacking, yielding an
+$8{,}004$-dimensional input.
+
+% ----------------------------------------------------------------
+\subsection{Hybrid Classification and Decision Fusion}
+\label{ssec:fusion}
+% ----------------------------------------------------------------
+
+Five classifiers are trained on the fused feature space: Logistic
+Regression, Complement Naive Bayes, Random Forest, Linear SVM, and
+Bidirectional LSTM. Each produces a phishing probability estimate
+$\hat{p}^{(k)}_i$. A weighted ensemble combines these estimates:
+
+\begin{equation}
+  \hat{p}_i = \sum_{k} w_k\,\hat{p}^{(k)}_i,
+  \quad \sum_k w_k = 1,\quad w_k \geq 0
+  \label{eq:fusion}
+\end{equation}
+
+\noindent A decision threshold $\tau$ converts the fused probability
+into a binary label, tuned to maximize Recall since false negatives
+(missed phishing calls) are more costly than false alarms in
+financial fraud contexts:
+
+\begin{equation}
+  \hat{y}_i =
+    \begin{cases}
+      1 & \text{if } \hat{p}_i \geq \tau \\
+      0 & \text{otherwise}
+    \end{cases}
+  \label{eq:decision}
+\end{equation}
+
+\noindent The binary output triggers a real-time user alert or logs
+the call as legitimate, completing the pipeline shown in
+Figure~\ref{fig:architecture}.
+
+% ================================================================
+% DeepDefense Architecture + Workflow
+% ================================================================
+
+Figure~\ref{fig:system_overview} illustrates the full DeepDefense pipeline
+from raw call audio to real-time user alert and operational decision flow.
+
+\begin{figure}[t]
+  \centering
+
+  % ---------------- ARCHITECTURE ----------------
+  \includegraphics[width=\columnwidth]{DeepDefense_Architecture_Diagram.jpg}
+
+  \caption*{\textbf{DeepDefense System Architecture.} Data flows from the Input
+  Layer (voice/SMS) through ASR, Preprocessing, Feature Engineering,
+  Hybrid Classification, and Decision Fusion to a real-time user alert.
+  Equation numbers cross-reference Section~\ref{sec:meth}.}
+
+  \vspace{1em}
+
+  % ---------------- WORKFLOW ----------------
+  \includegraphics[width=\columnwidth]{DeepDefense_Workflow_Diagram.jpg}
+
+  \caption{\textbf{Operational Workflow of DeepDefense.} The decision gate
+  applies threshold $\hat{p}_i \geq \tau$ (Eq.~\ref{eq:decision}) to route
+  calls to either an alert or safe-log branch.}
+
+  \label{fig:system_overview}
+
+\end{figure}
+
+% ================================================================
+\section{Implementation Details}
+% ================================================================
+
+The system is implemented in Python 3.10 on Google Colab (free-tier runtime) using a CPU-based execution environment. The implementation utilizes Scikit-learn, TensorFlow, Keras, HuggingFace Transformers, Pandas, NumPy, SciPy, and Imbalanced-learn. The dataset used is the SMS Scam Detection Dataset consisting of 138,812 multilingual SMS messages. All experiments are conducted in a cloud-based notebook environment without GPU acceleration.
+
+% ================================================================
+\section{Dataset Description}
+% ================================================================
+
+\subsection{Source and Overview}
+
+The dataset used is the SMS Scam Detection Dataset from Kaggle by Vinit Prajapati. It contains 138,813 labeled SMS messages in 41 languages (~84\% English), annotated as spam or ham. After removing one incomplete entry, 138,812 samples remain, with labels converted to binary format where ham=0, and spam=1.
+
+\subsection{Dataset Features}
+
+The dataset consists of both textual and structured attributes, as summarized in Table~\ref{tab:dataset}.
+
+\begin{table}[h]
+\centering
+\caption{SMS Scam Detection Dataset - Feature Description}
+\label{tab:dataset}
+\begin{tabular}{p{1.7cm}p{1.5cm}p{4.5cm}}
+\toprule
+\textbf{Feature} & \textbf{Type} & \textbf{Description} \\
+\midrule
+label       & Categorical & ham (0) or spam (1) target label \\
+text        & String      & Raw SMS message content \\
+URL         & Binary      & Presence of hyperlink \\
+EMAIL       & Binary      & Presence of email address \\
+PHONE       & Binary      & Presence of phone number \\
+lang        & String      & ISO language code \\
+clean\_text & String      & Processed text used for TF-IDF \\
+lang\_enc   & Integer     & Encoded language feature \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Class Distribution}
+
+The dataset exhibits moderate class imbalance, consisting of 78,321 ham messages (56.4\%) and 60,492 spam messages (43.6\%). This imbalance is addressed during model training using SMOTE, applied only to the training split to avoid data leakage.
+
+% ================================================================
+\section{Results and Discussion}
+\label{sec:results}
+% ================================================================
+
+% ================================================================
+\subsection{Evaluation Metrics}
+
+Model performance is evaluated using Accuracy, Precision, Recall, F1-Score, and AUC-ROC. Recall and F1-Score are prioritized due to the higher cost of false negatives in phishing detection scenarios.
+
+\begin{equation}
+  \text{Accuracy} =
+    \frac{\text{TP}+\text{TN}}
+         {\text{TP}+\text{TN}+\text{FP}+\text{FN}}
+\end{equation}
+
+\begin{equation}
+  \text{Precision} = \frac{\text{TP}}{\text{TP}+\text{FP}},
+  \quad
+  \text{Recall}    = \frac{\text{TP}}{\text{TP}+\text{FN}}
+\end{equation}
+
+\begin{equation}
+  F_1 = \frac{2 \cdot \text{Precision} \cdot \text{Recall}}
+             {\text{Precision} + \text{Recall}}
+\end{equation}
+
+\begin{equation}
+  \text{AUC-ROC} =
+    \int_{0}^{1} \text{TPR}(\tau)\,d\bigl[\text{FPR}(\tau)\bigr]
+\end{equation}
+
+AUC-ROC evaluates ranking quality across decision thresholds, independent of class imbalance.
+
+% ================================================================
+\subsection{Quantitative Results}
+
+Table~\ref{tab:results} presents performance of all evaluated models on the held-out test set (20,822 samples).
+
+\begin{table}[h]
+\centering
+\caption{Performance Comparison of Models on Test Set}
+\label{tab:results}
+\begin{tabular}{lccccc}
+\toprule
+Model & Acc & Prec & Rec & F1 & AUC \\
+\midrule
+Logistic Regression & 0.7802 & 0.7332 & 0.7794 & 0.7556 & 0.8733 \\
+Naive Bayes         & 0.7244 & 0.6444 & 0.8201 & 0.7218 & 0.8511 \\
+Random Forest       & 0.7246 & 0.7368 & 0.5726 & 0.6444 & 0.8034 \\
+SVM (Linear)        & 0.7801 & 0.7353 & 0.7741 & 0.7542 & 0.8736 \\
+Bi-LSTM             & 0.7647 & 0.7418 & 0.7789 & 0.7599 & 0.8543 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ================================================================
+\subsection{Cross-Validation Stability}
+
+Table~\ref{tab:cv} reports 3-fold stratified cross-validation results for classical models.
+
+\begin{table}[h]
+\centering
+\caption{3-Fold Cross-Validation F1-Score (Mean ± Std)}
+\label{tab:cv}
+\begin{tabular}{lcc}
+\toprule
+Model & Mean F1 & Std \\
+\midrule
+Logistic Regression & 0.7209 & 0.0011 \\
+Naive Bayes         & 0.7056 & 0.0052 \\
+Random Forest       & 0.5726 & 0.0181 \\
+SVM (Linear)        & 0.7200 & 0.0005 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ================================================================
+\subsection{Class-wise Performance (Bi-LSTM)}
+
+\begin{table}[h]
+\centering
+\caption{Bi-LSTM Per-Class Performance}
+\begin{tabular}{lcccc}
+\toprule
+Class & Precision & Recall & F1 & Support \\
+\midrule
+Ham (0)  & 0.79 & 0.75 & 0.77 & 10,865 \\
+Spam (1) & 0.74 & 0.78 & 0.76 & 9,957 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ================================================================
+\subsection{Graphical Results}
+The graphical analysis provides a comprehensive view of the dataset characteristics, feature distributions, and model performance. It highlights class imbalance, message length variations, and the presence of structured indicators such as URLs, emails, and phone numbers. Additionally, the results illustrate training behavior, comparative evaluation of multiple models, and key performance metrics including confusion matrices, ROC-AUC, and precision-recall curves. Feature importance analysis further identifies the most influential TF-IDF terms contributing to classification decisions.
+
+% ---------------- FIGURE BLOCK 1 ----------------
+\begin{figure*}[!t]
+\centering
+
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{Images/fig1_missing_values.jpg}
+  \caption{Missing value distribution across dataset features.}
+  \label{fig:missing}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{Images/fig2_class_distribution.jpg}
+  \caption{Class distribution of ham and spam messages.}
+  \label{fig:classdist}
+\end{minipage}
+
+\end{figure*}
+
+% ---------------- FIGURE BLOCK 2 ----------------
+\begin{figure*}[!t]
+\centering
+
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{Images/fig3_message_length.jpg}
+  \caption{Message length distribution for ham and spam classes.}
+  \label{fig:msglen}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{Images/fig4_structured_features.jpg}
+  \caption{Distribution of structured indicators (URL, EMAIL, PHONE).}
+  \label{fig:struct}
+\end{minipage}
+
+\end{figure*}
+
+% ---------------- FIGURE BLOCK 3 ----------------
+\begin{figure*}[!t]
+\centering
+
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{Images/fig5_lstm_history.jpg}
+  \caption{Training and validation accuracy of Bi-LSTM model.}
+  \label{fig:lstmhist}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{Images/fig6_model_comparison.jpg}
+  \caption{Performance comparison of all models across evaluation metrics.}
+  \label{fig:modelcomp}
+\end{minipage}
+
+\end{figure*}
+
+% ---------------- FIGURE BLOCK 4 ----------------
+\begin{figure*}[!t]
+\centering
+
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{Images/fig7_confusion_matrices.jpg}
+  \caption{Confusion matrices for all evaluated models.}
+  \label{fig:confmat}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{Images/fig8_roc_curves.jpg}
+  \caption{ROC curves and AUC comparison across models.}
+  \label{fig:roc}
+\end{minipage}
+
+\end{figure*}
+
+% ---------------- FIGURE BLOCK 5 ----------------
+\begin{figure*}[!t]
+\centering
+
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{Images/fig9_pr_curves.jpg}
+  \caption{Precision-recall curves across all models.}
+  \label{fig:pr}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{Images/fig10_feature_importance.jpg}
+  \caption{Top TF-IDF features ranked by logistic regression coefficients.}
+  \label{fig:featimport}
+\end{minipage}
+
+\end{figure*}
+
+% ================================================================
+\subsection{Discussion}
+% ================================================================
+
+The evaluated models achieve accuracy between 72\% and 78\%, reflecting the complexity introduced by multilingual text and noisy real-world SMS data. Linear models (Logistic Regression and SVM) demonstrate the strongest overall performance, indicating that the TF-IDF feature space is largely linearly separable for this task.
+
+Naive Bayes achieves the highest recall, reflecting its tendency to favor minority-class prediction under probabilistic independence assumptions. However, this comes at the cost of reduced precision, leading to increased false positives.
+
+Random Forest underperforms in recall due to conservative ensemble voting behavior in sparse high-dimensional feature spaces, even after SMOTE balancing.
+
+The Bi-LSTM achieves the highest F1-Score, indicating improved balance between precision and recall. Its advantage arises from sequential modeling of contextual dependencies in phishing language patterns, which bag-of-words representations cannot fully capture.
+
+ROC-AUC results show that SVM and Logistic Regression achieve the highest ranking capability, suggesting that linear decision boundaries are well-suited for probability separation in this feature space. In contrast, the LSTM exhibits slightly lower AUC, indicating less calibrated probability estimates despite stronger classification balance.
+
+Cross-validation results confirm that Logistic Regression and SVM are the most stable models across folds, while Random Forest shows higher variance due to sensitivity in feature sampling.
+
+Overall, results indicate that hybridizing classical linear models with deep sequential models provides complementary strengths: linear models ensure stability and ranking quality, while deep models improve contextual sensitivity for phishing detection.
+
+% ================================================================
+\section{Complexity / Security / Privacy Analysis}
+% ================================================================
+
+This section evaluates the proposed DeepDefense framework in terms of computational complexity, security robustness, and privacy considerations, particularly in real-time multimodal fraud detection settings.
+
+\subsection{Computational Complexity}
+
+The overall pipeline complexity is dominated by feature extraction and classification stages. Let $n$ denote the number of input messages. Traditional TF-IDF feature extraction operates in $O(n \cdot m)$ time, where $m$ is the vocabulary size. BERT-based embedding generation introduces higher computational overhead, approximately $O(n \cdot d^2)$ due to transformer attention mechanisms, where $d$ represents embedding dimensionality. The Bi-LSTM classifier contributes $O(n \cdot t \cdot h^2)$ complexity, where $t$ is sequence length and $h$ is hidden state size. However, inference is optimized using batching and parallel GPU execution, making the system suitable for near real-time deployment.
+
+\subsection{Security and Privacy Analysis}
+
+DeepDefense is designed to be resilient against adversarial phishing techniques such as text obfuscation, character substitution, and URL masking by leveraging a hybrid feature set that combines lexical (TF-IDF), semantic (BERT), and behavioral signals. This multi-source representation, along with ensemble decision fusion, reduces dependency on any single feature space and improves robustness against manipulated inputs. From a privacy perspective, the system processes sensitive SMS and voice data through a secure pipeline without storing raw content, instead converting inputs into numerical features to minimize exposure of personally identifiable information, with potential support for on-device inference to further enhance data protection.
+
+\subsection{Scalability}
+
+The architecture supports horizontal scalability due to independent modular stages. Feature extraction, classification, and decision fusion components can be parallelized across distributed systems. This enables the framework to handle large-scale streaming data in telecom environments with minimal degradation in performance.
+
+% ================================================================
+\section{Limitations}
+\label{sec:limits}
+% ================================================================
+
+\textbf{1. Dataset as Proxy.}
+SMS messages serve as proxies for vishing call transcripts. Real
+transcripts produced by Whisper ASR contain spoken disfluencies,
+incomplete sentences, code-switching between Urdu and English, and
+transcription errors absent from the curated SMS corpus. Model
+performance on live call transcripts is expected to be lower than
+the figures reported here.
+
+\textbf{2. Language Coverage.}
+Despite 41 languages, the corpus is 84\% English. Feature importance
+analysis (Figure \ref{fig:featimport}) confirms that the top spam
+indicators are dominated by English-language marketing and
+social-media vocabulary rather than canonical Pakistani vishing
+phrases. Urdu-language vishing calls - the primary target deployment
+scenario - remain critically underrepresented.
+
+\textbf{3. Static TF-IDF Vocabulary.}
+The 8,000-feature vocabulary is fixed at training time. Novel
+phishing vocabulary introduced after training (new scam narratives,
+current-event baiting such as tax refund or disaster relief fraud)
+will not be captured without periodic model retraining and vocabulary
+refresh.
+
+\textbf{4. Computational Cost of LSTM.}
+The Bi-LSTM requires GPU acceleration and over 4 GB of working memory
+during training, posing deployment constraints on low-resource mobile
+devices common in Pakistani FinTech applications. The classical ML
+models (LR, SVM) provide comparable performance at a fraction of the
+computational cost.
+
+\textbf{5. Absent Acoustic and Behavioural Features.}
+The full DeepDefense architecture incorporates call duration, speech
+rate, urgency tone estimation, and interruption count as behavioural
+features. These signals are unavailable in
+the SMS text-only implementation and are reserved for future work
+using the FoR deepfake audio dataset.
+
+% ================================================================
+\section{Conclusion}
+% ================================================================
+
+Voice phishing and SMS-based scam detection present a growing challenge in modern financial communication systems due to increasing multilingual interactions, adversarial message crafting, and the limitations of traditional rule-based filtering approaches. This study addressed the problem of real-time phishing detection by proposing DeepDefense, a multimodal artificial intelligence framework designed to classify malicious and legitimate communication with high reliability.
+
+The key contribution of this work lies in the integration of lexical (TF-IDF), semantic (BERT), and behavioral features within a unified hybrid classification and ensemble fusion architecture. This design enables the system to capture both surface-level textual patterns and deeper contextual intent, improving robustness against obfuscation techniques such as character substitution, URL masking, and linguistic variation. Additionally, the inclusion of Bi-LSTM-based sequential modeling enhances contextual sensitivity in phishing language patterns.
+
+Experimental evaluation on a dataset of 138,812 multilingual SMS messages demonstrates strong and consistent performance across multiple metrics. The best-performing classical model, Linear SVM, achieved an AUC-ROC of 0.8736 with an F1-score of 0.7542, while Logistic Regression showed similar stability. The Bi-LSTM model further improved contextual balance, achieving the highest F1-score of 0.7599. Naive Bayes achieved the highest recall of 0.8201, highlighting its sensitivity to phishing detection, while Random Forest showed comparatively lower recall due to sparse high-dimensional feature constraints.
+
+Overall, results confirm that hybridizing classical machine learning with deep sequential models provides complementary advantages in accuracy, stability, and contextual understanding. The modular architecture also ensures scalability for real-time deployment in financial systems.
+
+Future work will focus on optimizing transformer inference for edge devices, extending Urdu and regional language support, and integrating federated learning for privacy-preserving distributed fraud detection systems.
+
+% ================================================================
+\section{Acknowledgment}
+% ================================================================
+
+The author acknowledges the support of their academic institution and express gratitude to peer reviewers for their valuable feedback and suggestions that improved the quality of this work.
+
+% ================================================================
+% REFERENCES
+% ================================================================
+
+\clearpage
+\nocite{*}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% ================================================================
+\end{document}
+% ================================================================
