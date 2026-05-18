@@ -277,8 +277,6 @@ Overleaf_Latex/main.tex
 - 🐙 **GitHub Repository:** [https://github.com/muskanas78/DeepDefense](https://github.com/muskanas78/DeepDefense)
 - 🌐 **Google Sites Showcase:** [https://sites.google.com/view/DeepDefense](https://sites.google.com/view/DeepDefense)
 
-> ⚠️ *Replace the above placeholder links with your actual GitHub and Google Sites URLs.*
-
 ---
 
 ## 📚 References
